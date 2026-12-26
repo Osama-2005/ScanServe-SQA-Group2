@@ -49,4 +49,35 @@ class BillCalculator
 
         return $shares;
     }
+
+    // Smart Group Bill (US-05): each line is assigned to the person who ordered it, and each
+    // person pays their lines plus the service charge on them. Ported from Ubay's Phase 2
+    // splitBillByItems() (EasyOrder-Pay, JavaScript) into the group's PHP service.
+    // $assignments[i] is the person who pays $lines[i]; $people lists everybody at the table.
+    // Returns ['Ali' => 3.85, 'Sara' => 6.05, ...] with 2 decimals.
+    public static function splitByItems(array $lines, array $assignments, array $people): array
+    {
+        if ($people === []) {
+            throw new InvalidArgumentException('Choose at least one person.');
+        }
+        if (count($assignments) !== count($lines)) {
+            throw new InvalidArgumentException('Every line must be assigned to a person.');
+        }
+
+        $subtotals = array_fill_keys($people, 0.0);
+        foreach (array_values($lines) as $index => $line) {
+            $person = $assignments[$index];
+            if (!array_key_exists($person, $subtotals)) {
+                throw new InvalidArgumentException("$person is not at this table.");
+            }
+            $subtotals[$person] += (int) $line['quantity'] * (float) $line['unit_price'];
+        }
+
+        $shares = [];
+        foreach ($subtotals as $person => $subtotal) {
+            $subtotal = round($subtotal, 2);
+            $shares[$person] = round($subtotal + self::serviceCharge($subtotal), 2);
+        }
+        return $shares;
+    }
 }
