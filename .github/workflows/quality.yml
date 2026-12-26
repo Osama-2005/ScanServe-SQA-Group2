@@ -39,6 +39,11 @@ env:
   COVERAGE_MIN: 70   # QO-05: coverage on code >= 70% (SQA plan v1.1, GQM table)
 
 jobs:
+  # Third-party actions are pinned to full commit SHAs (SonarQube rule "Use full commit SHA hash",
+  # CWE-829; defects DEF-1 and DEF-2). GitHub-owned actions (actions/*, github/*) keep their major
+  # tag: risk accepted in SonarQube with a written justification (they are published by the platform
+  # that runs the pipeline). Dependabot proposes updates for both. To check a SHA:
+  #   git ls-remote https://github.com/<owner>/<action> refs/tags/<tag>^{}
   quality:
     name: quality
     runs-on: ubuntu-latest
@@ -52,7 +57,7 @@ jobs:
 
       # PHP 8.2 like the production image, with pcov to measure coverage
       - name: Set up PHP 8.2 with pcov
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2 (pinned 2026-12-26)
         with:
           php-version: '8.2'
           coverage: pcov
@@ -92,7 +97,7 @@ jobs:
       # Pull requests from forks get no secrets, so the scan is skipped for them.
       - name: SonarQube Cloud scan and quality gate
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: SonarSource/sonarqube-scan-action@v7
+        uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2 # v7.2.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
@@ -135,7 +140,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Set up PHP 8.2
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2 (pinned 2026-12-26)
         with:
           php-version: '8.2'
           coverage: none
