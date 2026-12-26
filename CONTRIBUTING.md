@@ -56,3 +56,12 @@ git push origin v1.1.0
 ## 4. Secrets
 
 Never commit passwords or tokens. `.env` is ignored by Git. The SonarQube token is the GitHub secret `SONAR_TOKEN`.
+
+## 5. Rules for CI actions (supply chain – PDCA Act, Phase 3)
+
+- A third-party action (not `actions/*` or `github/*`) is used only with a full commit SHA and a comment
+  with its version: `uses: owner/action@<40-char SHA> # vX.Y.Z`.
+- Check the SHA before use: `git ls-remote https://github.com/<owner>/<action> refs/tags/<tag>^{}`.
+- A Dependabot PR that updates a security tool (Trivy, SonarQube, SBOM) is merged only after a member has
+  read its release notes; it is never auto-merged.
+- A finding accepted instead of fixed needs a written reason in the issue (example: DEF-4 #8).
