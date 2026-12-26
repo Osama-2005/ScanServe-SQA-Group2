@@ -9,6 +9,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-27
+
+Group repository of Group 2 (ScanServe). The four Phase 2 toolchains are integrated (SQA plan v2).
+MAJOR because the repository, SonarQube project and required checks changed for the whole group.
+
+### Added
+- `commit-convention` job: pull-request titles must follow Conventional Commits (from Tayseer).
+- Trivy report uploaded to the GitHub Security tab (SARIF) (from Tayseer).
+- SBOM of the image in SPDX format on every run (trend: software supply-chain security).
+- `scripts/protect-main.sh`: branch protection as code, 1 approval required (from Tayseer).
+- `docs/sqa/integration-decisions.md`: which configuration was kept for each tool and why.
+
+### Changed
+- Trivy pinned to the commit SHA of v0.36.0 instead of a tag (from Tayseer and Abdullah).
+- `sonar.projectVersion` added so the new-code period restarts at every release (from Tayseer and Abdullah).
+- Dockerfile: `apt-get update -o APT::Update::Error-Mode=any` (from Tayseer).
+- CODEOWNERS: all four members form the change control board.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

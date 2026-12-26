@@ -1,11 +1,13 @@
-# QR Restaurant / Café Ordering System – Phase 2 (Osama Saleh, 202310281)
+# ScanServe – Restaurant & Café QR Ordering System (Group 2)
 
-A web-based ordering system for restaurants and cafés. A customer scans the QR code on a table, views the menu, places an order, and follows the order status and the estimated waiting time on the phone. This repository is Osama's personal Phase 2 part of the project.
+A web-based ordering system for restaurants and cafés. A customer scans the QR code on a table, views the menu, places an order, and follows the order status and the estimated waiting time on the phone.
 
-Course: 603406 Software Development and Documentation, University of Petra.
-Group 2: Osama Saleh and Ubay Barakat.
+Course: 603490 Software Quality Management & Process Improvement, University of Petra – Phase 3 group repository.
+Group 2: Osama Saleh (202310281), Ubay Barakat, Abdallah Alshami, Tayseer Albadareen.
+The application code comes from Osama's project of course 603406 (cited as the system under test); the group's own
+contributions are the SQA plan, the toolchain configuration and the fixes listed in CHANGELOG.md.
 
-## My user stories
+## User stories
 
 | Story | What it does | Pages |
 |---|---|---|
@@ -59,10 +61,12 @@ php -d pcov.directory=. vendor/bin/phpunit --log-junit test-results.xml --covera
 
 Current result: 43 tests, 96.55% coverage. The CI coverage gate requires at least 70% (objective QO-05).
 
-## SQA toolchain (course 603490, Phase 2)
+## SQA toolchain (course 603490, Group 2, Phase 3)
 
-This repository is Osama Saleh's personal Phase 2 repository for **Software Quality Management & Process
-Improvement (603490)**. It implements the quality toolchain designed in the group SQA plan v1.
+**ScanServe – Restaurant & Café QR Ordering System.** Group repository of Group 2
+(Osama Saleh, Ubay Barakat, Abdallah Alshami, Tayseer Albadareen) for **Software Quality Management &
+Process Improvement (603490)**. It holds the integrated toolchain of SQA plan v2; the integration choices
+are in [docs/sqa/integration-decisions.md](docs/sqa/integration-decisions.md).
 
 | Area | Tool | Where |
 |---|---|---|

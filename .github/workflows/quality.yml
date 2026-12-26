@@ -1,5 +1,6 @@
-# CI quality pipeline of the QR Restaurant Ordering System (SQA course 603490, Phase 2).
-# Implements the toolchain designed in the SQA plan v1 (section 10) and the Phase 1 feedback (item 7).
+# CI quality pipeline of ScanServe (SQA course 603490, Group 2, Phase 3).
+# Integrated group toolchain (SQA plan v2, section 10): base = Osama's Phase 2 pipeline,
+# plus the commit-convention check, SHA-pinned Trivy with SARIF upload (Tayseer) and an SBOM (trend).
 #
 # Stages and what fails the build:
 #   1. Build        composer.json invalid, PHP syntax error            -> FAIL
@@ -10,8 +11,11 @@
 #   6. Security     composer audit finds a vulnerable package          -> FAIL
 #                   Trivy finds a CRITICAL fixable problem in the image -> FAIL
 #   7. Dependencies a pull request adds a dependency with a HIGH+ vulnerability -> FAIL
+#   8. Convention   the pull-request title is not a Conventional Commit          -> FAIL
+#   9. SBOM         an SPDX software bill of materials of the image is published (trend: supply chain)
 #
-# Required status checks on main (branch protection): "quality", "docker-security", "dependency-review".
+# Required status checks on main: quality, docker-security, dependency-review, commit-convention,
+# SonarCloud Code Analysis (see scripts/protect-main.sh).
 
 name: quality
 
@@ -123,6 +127,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: quality
     timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write   # upload the Trivy report to the Security tab
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -141,25 +148,50 @@ jobs:
       - name: Build Docker image
         run: docker build -t qr-restaurant:${{ github.sha }} .
 
-      # Trivy 0.35.0 is the release that was NOT touched by the March 2026 supply-chain
-      # attack on trivy-action (CVE-2026-33634). Never use a moving tag for a security scanner.
-      - name: Trivy report (HIGH, MEDIUM) - does not fail
-        uses: aquasecurity/trivy-action@0.35.0
+      # Trivy is pinned to the full commit SHA of v0.36.0, not to a tag: a tag can be moved to
+      # other code (March 2026 attack on trivy-action, CVE-2026-33634), a commit SHA cannot.
+      # SHA checked with: git ls-remote https://github.com/aquasecurity/trivy-action refs/tags/v0.36.0^{}
+      - name: Trivy report (all severities, Security tab) - does not fail
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: qr-restaurant:${{ github.sha }}
-          severity: HIGH,MEDIUM
+          format: sarif
+          output: trivy.sarif
           ignore-unfixed: true
           exit-code: '0'
-          format: table
+
+      - name: Upload the Trivy report to the Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-image
 
       - name: Trivy gate (CRITICAL) - fails the build
-        uses: aquasecurity/trivy-action@0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: qr-restaurant:${{ github.sha }}
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: '1'
           format: table
+
+      # Trend "software supply-chain security": SPDX bill of materials of the image (every OS and
+      # PHP package inside it), kept as an artifact of the run. Pinned to the commit of v0.24.4.
+      - name: Generate the SBOM of the image (SPDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: qr-restaurant:${{ github.sha }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+
+      - name: Upload the SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-spdx
+          path: sbom.spdx.json
+          retention-days: 90
 
   dependency-review:
     name: dependency-review
@@ -180,3 +212,26 @@ jobs:
       - name: Nothing to review on push
         if: github.event_name != 'pull_request'
         run: echo "Dependency review runs on pull requests only."
+
+  commit-convention:
+    name: commit-convention
+    runs-on: ubuntu-latest
+    # The PR title becomes the merge commit message, so it must be a Conventional Commit
+    # (integrated from Tayseer, Phase 2). On a push there is no title to check.
+    steps:
+      - name: Check the pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|test|refactor|ci|build|chore|perf|style|revert)(\([a-z0-9-]+\))?!?: .{3,72}$'
+          echo "Title: $TITLE"
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "OK: Conventional Commits"
+          else
+            echo "::error::PR title must look like 'feat(bill): add tip option' (Conventional Commits)"
+            exit 1
+          fi
+      - name: Nothing to check on push
+        if: github.event_name != 'pull_request'
+        run: echo "The commit convention is checked on pull requests."

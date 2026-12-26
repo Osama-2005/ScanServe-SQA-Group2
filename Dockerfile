@@ -1,4 +1,4 @@
-# Image of the web application: Apache + PHP 8.2, running as a non-root user.
+# Image of the ScanServe web application (group toolchain, SQA plan v2): Apache + PHP 8.2, running as a non-root user.
 # Multi-stage: the "check" stage verifies the code; only the runtime folders reach the final image.
 
 # ---------- Stage 1: base runtime (Apache + PHP extensions) ----------
@@ -6,7 +6,9 @@ FROM php:8.2-apache AS base
 
 # The base image can be older than Debian's latest security fixes, so "upgrade"
 # installs them (see docs/security-findings.md). Then add the PHP database extensions.
-RUN apt-get update && apt-get upgrade -y \
+# Error-Mode=any fails the build if the package lists cannot be downloaded, so the
+# security upgrade is never skipped silently (integrated from Tayseer, Phase 2).
+RUN apt-get update -o APT::Update::Error-Mode=any && apt-get upgrade -y \
     && docker-php-ext-install pdo_mysql mysqli \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
