@@ -75,11 +75,11 @@ require_once __DIR__ . '/../includes/header.php';
         <table class="table bg-white align-middle">
             <thead>
                 <tr>
-                    <th>Item</th>
-                    <th>Price</th>
-                    <th>Quantity</th>
-                    <th class="text-end">Subtotal</th>
-                    <th></th>
+                    <th scope="col">Item</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col" class="text-end">Subtotal</th>
+                    <th scope="col"><span class="visually-hidden">Remove</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -111,9 +111,10 @@ require_once __DIR__ . '/../includes/header.php';
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="3">Total</th>
-                    <th class="text-end text-nowrap"><?= e(money(Cart::total($lines))) ?></th>
-                    <th></th>
+                    <!-- WCAG 2.2 SC 1.3.1: a header cell says what it is a header for (DEF-5) -->
+                    <th scope="row" colspan="3">Total</th>
+                    <td class="text-end text-nowrap fw-bold"><?= e(money(Cart::total($lines))) ?></td>
+                    <td></td>
                 </tr>
             </tfoot>
         </table>
