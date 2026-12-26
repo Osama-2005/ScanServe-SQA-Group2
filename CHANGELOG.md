@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-27
+## [2.0.0] - 2026-12-26
 
 Group repository of Group 2 (ScanServe). The four Phase 2 toolchains are integrated (SQA plan v2).
 MAJOR because the repository, SonarQube project and required checks changed for the whole group.
@@ -26,6 +26,21 @@ MAJOR because the repository, SonarQube project and required checks changed for 
 - `sonar.projectVersion` added so the new-code period restarts at every release (from Tayseer and Abdullah).
 - Dockerfile: `apt-get update -o APT::Update::Error-Mode=any` (from Tayseer).
 - CODEOWNERS: all four members form the change control board.
+
+### Fixed
+- DEF-1 #5, DEF-2 #6: setup-php and sonarqube-scan-action pinned to commit SHAs (PR #10).
+- DEF-3 #7: trivy-action pinned to the commit SHA of v0.36.0 (PR #4).
+- DEF-5 #9: cart table headers have a scope (WCAG 2.2 SC 1.3.1) (PR #11).
+- DEF-6 #14: splitByItems blocked by the quality gate (0% coverage), fixed with 6 tests (PR #13).
+- DEF-7 #15: Subresource Integrity on Bootstrap and qrcodejs (PR #16).
+
+### Added (features)
+- CR-2 #12: `BillCalculator::splitByItems()` – Smart Group Bill by items, ported from Ubay's Phase 2 code (PR #13).
+
+### Documentation
+- `docs/sqa/audit-2026-12-26.md`: configuration and security audit (IEEE 1028) with findings and actions.
+- `docs/sqa/process-metrics.md`: SonarQube, defect and delivery metrics of Phase 3.
+- CONTRIBUTING.md: rules for CI actions (result of the PDCA cycle).
 
 ## [1.2.0] - 2026-12-17
 
