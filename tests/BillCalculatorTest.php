@@ -57,4 +57,48 @@ class BillCalculatorTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         BillCalculator::splitEqually(10.0, 0);
     }
+
+    // ---- splitByItems (US-05 Smart Group Bill, CR-2; tests added to fix DEF-6) ----
+
+    public function testSplitByItemsChargesEachPersonForTheirLines(): void
+    {
+        $shares = BillCalculator::splitByItems(self::LINES, ['Ali', 'Sara'], ['Ali', 'Sara']);
+
+        // Ali: 2 x 1.50 = 3.00 + 0.30 ; Sara: 5.50 + 0.55
+        $this->assertSame(['Ali' => 3.3, 'Sara' => 6.05], $shares);
+    }
+
+    public function testSplitByItemsAddsUpToTheTotal(): void
+    {
+        $shares = BillCalculator::splitByItems(self::LINES, ['Ali', 'Sara'], ['Ali', 'Sara']);
+
+        $this->assertEqualsWithDelta(BillCalculator::total(self::LINES), array_sum($shares), 0.01);
+    }
+
+    public function testAPersonWithNoLinesPaysZero(): void
+    {
+        $shares = BillCalculator::splitByItems(self::LINES, ['Ali', 'Ali'], ['Ali', 'Sara', 'Omar']);
+
+        $this->assertSame(0.0, $shares['Sara']);
+        $this->assertSame(0.0, $shares['Omar']);
+        $this->assertSame(9.35, $shares['Ali']);
+    }
+
+    public function testSplitByItemsRejectsAnEmptyTable(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BillCalculator::splitByItems(self::LINES, ['Ali', 'Sara'], []);
+    }
+
+    public function testSplitByItemsRejectsALineWithoutAPerson(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BillCalculator::splitByItems(self::LINES, ['Ali'], ['Ali', 'Sara']);
+    }
+
+    public function testSplitByItemsRejectsAPersonNotAtTheTable(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BillCalculator::splitByItems(self::LINES, ['Ali', 'Nour'], ['Ali', 'Sara']);
+    }
 }
